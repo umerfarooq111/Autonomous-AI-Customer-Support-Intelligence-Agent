@@ -4,16 +4,17 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Agent Framework: DeepAgent](https://img.shields.io/badge/Agent-DeepAgent-orange.svg)](https://github.com/)
 
-An autonomous AI-powered system designed to analyze customer feedback from social media posts and generate structured customer intelligence reports. Using a multi-stage tool-calling agent, the system scrapes comments, performs sentiment analysis, dynamically discovers customer intents without pre-defined labels, recommends concrete business actions, and outputs typed JSON results.
+An autonomous AI-powered system designed to analyze customer feedback from social media posts and generate structured customer intelligence reports. Powered by `DeepAgent`, the agent acts as an autonomous planning and reasoning engine: it dynamically routes and scrapes comments from social media URLs, performs cognitive analysis of feedback, groups complaints into emergent customer intents, suggests prioritized business actions, and outputs typed JSON results.
 
 ---
 
 ## ✨ Features
 
+* **True Autonomous Planning**: The main agent model does all the planning, reasoning, analysis, and synthesis natively, rather than routing tasks to separate sub-LLM tools.
 * **Multi-Platform Scraper Integration**: Uses Apify's scraping services to fetch comments from Facebook, Instagram, X (Twitter), and TikTok posts.
-* **Dynamic Intent Discovery**: Does not rely on rigid, pre-defined categories; instead, it automatically groups issues based on customer language and semantics.
+* **Dynamic Intent Discovery**: Groups complaints based on customer language and semantics without relying on rigid, pre-defined categories.
 * **Intelligent Action Recommender**: Recommends prioritized support and engineering actions with detailed business reasoning.
-* **Flexible LLM Backend**: Supports both Google Gemini (`gemini-2.5-flash`) and OpenAI (`gpt-4o-mini`) chat models, automatically selecting OpenAI if credentials are found.
+* **Flexible LLM Backend**: Supports both Google Gemini (`gemini-3.5-flash`) and OpenAI (`gpt-4o-mini`) chat models, automatically selecting OpenAI if credentials are found.
 * **Typed Structured Outputs**: Guarantees output conforms to a strict Pydantic schema (`CustomerInsightReport`), ready for database persistence or frontend ingestion.
 * **Production-Grade Error Handling**: Includes a fast-failing scraper wrapper (`max_retries=1`) and a high-fidelity simulator that serves realistic mock data if scraping services fail or credentials are missing.
 
@@ -21,25 +22,23 @@ An autonomous AI-powered system designed to analyze customer feedback from socia
 
 ## 🏗️ Architecture & Workflow
 
-The agent uses a modular tool chain built on the `DeepAgent` framework (compiled on top of `LangGraph`):
+The agent uses a simplified tool suite focused on data retrieval. All cognitive processing is performed by the agent's core model:
 
 ```mermaid
 graph TD
     A[Social Media URL] --> B[detect_platform]
     B --> C[extract_comments]
-    C -->|Fetch Live Data / Mock Fallback| D[analyze_comments]
-    D --> E[discover_intents]
-    E --> F[recommend_actions]
-    F --> G[generate_report]
-    G --> H[CustomerInsightReport JSON]
+    C -->|Fetch Comments / Mock Fallback| D[Deep Agent Core Model]
+    D -->|Reasoning & Planning Loop| E[CustomerInsightReport JSON]
 ```
 
 1. **Routing**: Analyzes the input URL to determine the platform (`detect_platform`).
 2. **Extraction**: Invokes Apify to gather user replies (`extract_comments`). Falls back to mock comments on network/API failure.
-3. **Analysis**: Computes emotion, core issue, and severity for each comment (`analyze_comments`).
-4. **Aggregation**: Groups comments into dynamic categories representing distinct customer needs (`discover_intents`).
-5. **Action Plan**: Outlines prioritized mitigation steps and justifications (`recommend_actions`).
-6. **Structured Synthesis**: Returns the validated typed Pydantic class (`CustomerInsightReport`).
+3. **Cognitive Analysis (Agent Core)**:
+   - Computes emotion, core issue, and severity for each comment.
+   - Groups comments into dynamic categories representing distinct customer needs.
+   - Outlines prioritized mitigation steps and justifications.
+4. **Structured Synthesis**: Returns the validated typed Pydantic class (`CustomerInsightReport`).
 
 ---
 
@@ -125,11 +124,7 @@ The entrypoint [app/main.py](file:///c:/Users/umer5/Documents/ProjectsBikter/Cus
 │   │   ├── models.py          # Intermediate data models (Comment, Intent, Action)
 │   │   └── output.py          # Output report Pydantic schemas
 │   └── tools/
-│   │   ├── scrapper.py        # Apify comment extraction & platform routing
-│   │   ├── comment_analyzer.py# Individual comment problem extractor
-│   │   ├── intent_creator.py  # Dynamic intent discovery tool
-│   │   ├── action_recommender.py # Action plan generator
-│   │   └── report.py          # Final report formatter tool
+│   │   └── scrapper.py        # Apify comment extraction & platform routing
 │   └── main.py                # Main module execution entrypoint
 ├── pyproject.toml             # Python project dependencies
 ├── uv.lock                    # Dependency lockfile

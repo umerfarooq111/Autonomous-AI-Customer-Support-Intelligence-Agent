@@ -8,24 +8,12 @@ from app.tools.scrapper import (
     detect_platform,
     extract_comments
 )
-from app.tools.comment_analyzer import analyze_comments
-from app.tools.intent_creator import discover_intents
-from app.tools.action_recommender import recommend_actions
-from app.tools.report import generate_report
 
 
 tools = [
-    # Extraction
+    # Extraction & Routing
     detect_platform,
-    extract_comments,
-
-    # Intelligence
-    analyze_comments,
-    discover_intents,
-    recommend_actions,
-
-    # Output
-    generate_report
+    extract_comments
 ]
 
 
