@@ -31,21 +31,13 @@ def detect_platform(url: str) -> str:
 def extract_comments(url: str) -> list:
     """
     Extract comments from social media URL using Apify.
-    Falls back to high-quality simulated comments if API token is missing or if scraping fails.
+    if API token is missing fall back with output no comments found.
     """
-    platform = _detect_platform(url)
-    
-    # Define rich realistic mock comments for fallback
-    mock_comments = [
-        {"text": f"The app keeps crashing on the login screen for {platform} since the last update! Please fix this ASAP.", "author": "user_a"},
-        {"text": "I was charged twice for my subscription this month. I've sent three emails to support but no response yet.", "author": "user_b"},
-        {"text": "Cannot log in, it says incorrect password but password reset link is not arriving.", "author": "user_c"},
-    ]
 
     token = os.getenv("APIFY_API_TOKEN")
     if not token:
         logger.warning("APIFY_API_TOKEN not found in environment. Falling back to simulated/mock comments.")
-        return mock_comments
+        return 'Error'
 
     try:
         # Disable retries so it fails fast and falls back immediately
@@ -55,13 +47,12 @@ def extract_comments(url: str) -> list:
         )
         dataset = client.dataset(run.default_dataset_id)
         comments = list(dataset.iterate_items())
-        
         # If the API returned empty or invalid data, fallback to mock comments
         if not comments:
-            logger.warning("Apify scraper returned no comments. Returning mock comments.")
-            return mock_comments
+            logger.warning("Apify scraper returned no comments.")
+            return 'error'
             
         return comments
     except Exception as e:
-        logger.warning(f"Apify client error: {e}. Falling back to simulated/mock comments.")
-        return mock_comments
+        logger.warning(f"Apify client error: {e}.")
+        return 'error'
