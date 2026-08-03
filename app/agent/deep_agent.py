@@ -1,9 +1,7 @@
 from deepagents import create_deep_agent
-
 from app.llm.openai import get_llm
 from app.agent.prompts import SYSTEM_PROMPT
 from app.schemas.output import CustomerInsightReport
-
 from app.tools.scrapper import (
     detect_platform,
     extract_comments

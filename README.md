@@ -103,7 +103,11 @@ The entrypoint [app/main.py](file:///c:/Users/umer5/Documents/ProjectsBikter/Cus
       "sentiment": "Negative",
       "severity": "High",
       "suggested_action": "1. Immediate Customer Outreach... 2. Critical Engineering Escalation...",
-      "reason": "Users are completely blocked from accessing the core functionality..."
+      "reason": "Users are completely blocked from accessing the core functionality...",
+      "comments": [
+        "The app keeps crashing on the login screen since the last update!",
+        "Cannot log in, it says incorrect password but password reset link is not arriving."
+      ]
     }
   ]
 }

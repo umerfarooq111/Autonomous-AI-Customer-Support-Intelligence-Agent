@@ -40,9 +40,6 @@ def extract_comments(url: str) -> list:
         {"text": f"The app keeps crashing on the login screen for {platform} since the last update! Please fix this ASAP.", "author": "user_a"},
         {"text": "I was charged twice for my subscription this month. I've sent three emails to support but no response yet.", "author": "user_b"},
         {"text": "Cannot log in, it says incorrect password but password reset link is not arriving.", "author": "user_c"},
-        {"text": "Loving the new design! Clean and easy to use.", "author": "user_d"},
-        {"text": "Is anyone else experiencing slow loading times when checking out? Took me 5 minutes to complete the transaction.", "author": "user_e"},
-        {"text": "The checkout page throws a 500 error when I try to pay with my Visa card. Tried twice.", "author": "user_f"}
     ]
 
     token = os.getenv("APIFY_API_TOKEN")
@@ -53,10 +50,10 @@ def extract_comments(url: str) -> list:
     try:
         # Disable retries so it fails fast and falls back immediately
         client = ApifyClient(token, max_retries=1)
-        run = client.actor("1904125087165143").call(
-            run_input={"url": url}
+        run = client.actor("apify/facebook-comments-scraper").call(
+            run_input={"startUrls": [{"url": url}]}
         )
-        dataset = client.dataset(run["defaultDatasetId"])
+        dataset = client.dataset(run.default_dataset_id)
         comments = list(dataset.iterate_items())
         
         # If the API returned empty or invalid data, fallback to mock comments

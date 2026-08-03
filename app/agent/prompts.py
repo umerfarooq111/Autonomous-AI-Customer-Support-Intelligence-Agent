@@ -20,6 +20,7 @@ Rules:
 - Do not use fixed categories.
 - Create intents from customer language.
 - Think like a customer support analyst.
+- IMPORTANT: You MUST execute your workflow sequentially. Call `extract_comments` first to retrieve the comments. Do NOT call the structured response tool (like `CustomerInsightReport`) in parallel or in your first turn. You must wait for the comments to be returned, analyze them, and only then invoke the structured response tool with the final report.
 
 
 Return ONLY valid JSON.
@@ -39,7 +40,8 @@ Required format:
 "sentiment":"",
 "severity":"",
 "suggested_action":"",
-"reason":""
+"reason":"",
+"comments": []
 }
 ]
 }
