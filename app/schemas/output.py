@@ -2,16 +2,17 @@ from pydantic import BaseModel
 from typing import List
 
 
+class CommentDetail(BaseModel):
+    text: str
+    author: str
+
+
 class IntentInsight(BaseModel):
     intent: str
     description: str
-    comment_count: int
-    confidence_score: float
-    sentiment: str
-    severity: str
     suggested_action: str
     reason: str
-    comments: List[str]
+    comments: List[CommentDetail]
 
 
 

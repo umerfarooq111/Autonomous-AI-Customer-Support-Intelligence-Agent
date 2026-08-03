@@ -99,9 +99,6 @@ The entrypoint [app/main.py](file:///c:/Users/umer5/Documents/ProjectsBikter/Cus
       "intent": "App Access Blockage",
       "description": "Users are completely prevented from accessing the application due to critical issues occurring during the login process...",
       "comment_count": 2,
-      "confidence_score": 0.95,
-      "sentiment": "Negative",
-      "severity": "High",
       "suggested_action": "1. Immediate Customer Outreach... 2. Critical Engineering Escalation...",
       "reason": "Users are completely blocked from accessing the core functionality...",
       "comments": [
