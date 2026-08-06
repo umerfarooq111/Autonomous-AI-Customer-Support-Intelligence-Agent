@@ -34,4 +34,4 @@ class CustomerInsightReport(BaseModel):
     platform: str
     total_comments: int
     executive_summary: ExecutiveSummary
-    intents: List[IntentInsight]
+    intents: List[IntentInsight]

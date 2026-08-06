@@ -6,21 +6,21 @@
 
 An autonomous AI-powered system designed to analyze customer feedback from social media posts and generate structured customer intelligence reports. Powered by `DeepAgent`, the agent acts as an autonomous planning and reasoning engine using two production-ready system prompts:
 
-1. **`trainprompt.py`**: A prompt enabling the agent to analyze `TrainingData.json`, study customer behavior, identify recurring issues, discover semantic patterns, map multilingual terminology, and construct domain knowledge.
-2. **`analyzecomment.py`**: A prompt enabling the agent to analyze customer comments and replies from a social media post, leverage the learned domain knowledge, dynamically discover customer intents, assess sentiment/severity, and recommend actionable business responses.
+1.  `trainprompt.py` : A prompt enabling the agent to analyze `TrainingData.json`, study customer behavior, identify recurring issues, discover semantic patterns, map multilingual terminology, and construct domain knowledge.
+2.  `analyzecomment.py` : A prompt enabling the agent to analyze customer comments and replies from a social media post, leverage the learned domain knowledge, dynamically discover customer intents, assess sentiment/severity, and recommend actionable business responses.
 
 ---
 
 ## ✨ Features
 
-* **True Autonomous Planning**: The main agent model performs all routing, tool calls, classification, and reporting natively rather than relying on narrow sub-agents.
-* **Consolidated Two-Prompt Architecture**:
+*  True Autonomous Planning : The main agent model performs all routing, tool calls, classification, and reporting natively rather than relying on narrow sub-agents.
+*  Consolidated Two-Prompt Architecture :
   - `trainprompt.py` provides the instructions for extracting domain insights from historical feedback.
   - `analyzecomment.py` hosts the system prompt for online analysis, with the historical domain knowledge learned from the training data embedded directly as static context.
-* **Multi-Platform Scraper Integration**: Employs Apify's scraping actors to fetch comments and replies from Facebook, Instagram, X (Twitter), and TikTok posts.
-* **Dynamic Intent Discovery**: Groups complaints based on user goals and semantics rather than rigid, pre-defined categories. Creates new intents on-the-fly for unseen issues.
-* **Intelligent Action Recommender**: Recommends prioritized business and technical actions (REPLY, DM_REPLY, ESCALATE, HIDE) with clear reasoning.
-* **Strict Typed Structured Outputs**: Guarantees response validation conforms to an enhanced Pydantic schema (`CustomerInsightReport`), including executive summaries, overall health assessments, and confidence scores.
+*  Multi-Platform Scraper Integration : Employs Apify's scraping actors to fetch comments and replies from Facebook, Instagram, X (Twitter), and TikTok posts.
+*  Dynamic Intent Discovery : Groups complaints based on user goals and semantics rather than rigid, pre-defined categories. Creates new intents on-the-fly for unseen issues.
+*  Intelligent Action Recommender : Recommends prioritized business and technical actions (REPLY, DM_REPLY, ESCALATE, HIDE) with clear reasoning.
+*  Strict Typed Structured Outputs : Guarantees response validation conforms to an enhanced Pydantic schema (`CustomerInsightReport`), including executive summaries, overall health assessments, and confidence scores.
 
 ---
 
@@ -33,11 +33,11 @@ graph TD
     C -->|Reasoning & Planning Loop| D[CustomerInsightReport JSON]
 ```
 
-1. **Scraping & Routing**: The user inputs a URL. The system detects the platform and scrapes the comments and replies.
-2. **Cognitive Analysis (Agent Core)**:
+1.  Scraping & Routing : The user inputs a URL. The system detects the platform and scrapes the comments and replies.
+2.  Cognitive Analysis (Agent Core) :
    - The analysis agent runs using the prompt in `analyzecomment.py`.
    - Comments and replies are evaluated and grouped into intents, referencing the static domain knowledge block.
-3. **Structured Synthesis**: Returns the validated typed Pydantic class (`CustomerInsightReport`).
+3.  Structured Synthesis : Returns the validated typed Pydantic class (`CustomerInsightReport`).
 
 ---
 
@@ -45,23 +45,23 @@ graph TD
 
 ### Prerequisites
 
-* Python **3.11** or higher
+* Python  3.11  or higher
 * [uv](https://github.com/astral-sh/uv) (recommended Python package manager)
 
 ### Installation
 
-1. **Clone the repository**:
+1.  Clone the repository :
    ```bash
    git clone https://github.com/yourusername/Autonomous-AI-Customer-Support-Intelligence-Agent.git
    cd Autonomous-AI-Customer-Support-Intelligence-Agent
    ```
 
-2. **Sync dependencies**:
+2.  Sync dependencies :
    ```bash
    uv sync
    ```
 
-3. **Configure Environment Variables**:
+3.  Configure Environment Variables :
    Create a `.env` file in the root directory:
    ```properties
    # AI Model API Keys (Provide at least one)
@@ -85,8 +85,8 @@ uv run python -m app.main
 ```
 
 Upon launching, the agent automatically executes in two steps:
-1. **Training Phase**: Reads `TrainingData.json`, sends it to the LLM with `TRAIN_SYSTEM_PROMPT` to analyze customer complaint patterns, and compiles a dynamic domain knowledge base.
-2. **Analysis Phase**: Prompts the user for a social media URL, scrapes the post comments, leverages the dynamically learned domain knowledge, and prints the structured report.
+1.  Training Phase : Reads `TrainingData.json`, sends it to the LLM with `TRAIN_SYSTEM_PROMPT` to analyze customer complaint patterns, and compiles a dynamic domain knowledge base.
+2.  Analysis Phase : Prompts the user for a social media URL, scrapes the post comments, leverages the dynamically learned domain knowledge, and prints the structured report.
 
 The terminal will show progress during startup:
 ```text
