@@ -21,3 +21,12 @@ agent = create_deep_agent(
     system_prompt=SYSTEM_PROMPT,
     response_format=CustomerInsightReport
 )
+
+
+def create_agent(system_prompt: str):
+    return create_deep_agent(
+        model=get_llm(),
+        tools=tools,
+        system_prompt=system_prompt,
+        response_format=CustomerInsightReport
+    )

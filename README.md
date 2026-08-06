@@ -76,15 +76,34 @@ graph TD
 
 ## 💻 Usage
 
-### Run the Analysis Agent
+### Run the Customer Intelligence Agent
 
-Launch the interactive CLI to analyze comments from a new post:
+Launch the interactive CLI:
 
 ```bash
 uv run python -m app.main
 ```
 
-Enter a post URL (e.g. Facebook) when prompted. The agent will read comments, utilize the embedded domain knowledge, and output a structured report:
+Upon launching, the agent automatically executes in two steps:
+1. **Training Phase**: Reads `TrainingData.json`, sends it to the LLM with `TRAIN_SYSTEM_PROMPT` to analyze customer complaint patterns, and compiles a dynamic domain knowledge base.
+2. **Analysis Phase**: Prompts the user for a social media URL, scrapes the post comments, leverages the dynamically learned domain knowledge, and prints the structured report.
+
+The terminal will show progress during startup:
+```text
+[Step 1/2] Training Phase: Learning customer behavior & complaint patterns...
+ -> Loading training dataset from C:\...\TrainingData.json...
+ -> Querying LLM to extract domain knowledge from TrainingData.json...
+ -> Training completed successfully! Injecting domain knowledge...
+ -> Agent is now trained and fully loaded.
+
+[Step 2/2] Analysis Phase: Ready for social media URL.
+Type 'q' to quit.
+============================================================
+
+Enter social media post URL:
+```
+
+Enter a post URL (e.g. Facebook) when prompted. The agent will output the structured report:
 
 ```json
 === Final Customer Intelligence Report ===
@@ -147,7 +166,6 @@ Enter a post URL (e.g. Facebook) when prompted. The agent will read comments, ut
 │   ├── agent/
 │   │   ├── trainprompt.py     # System instructions for training / domain extraction
 │   │   ├── analyzecomment.py  # System instructions for dynamic comment analysis (contains static domain knowledge)
-│   │   ├── prompts.py         # Pass-through file redirecting to analyzecomment.py for compatibility
 │   │   ├── deep_agent.py      # DeepAgent graph initialization & configuration
 │   │   └── data.json          # High-fidelity mock comment dataset for fallback testing
 │   ├── llm/

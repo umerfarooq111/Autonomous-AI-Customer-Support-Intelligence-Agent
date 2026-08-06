@@ -1,14 +1,6 @@
 # System prompt for analyzing social media post comments using historical domain knowledge
-SYSTEM_PROMPT = """You are an Autonomous Customer Intelligence Agent specializing in customer feedback analysis for digital payment and fintech platforms (e.g., mobile wallets like JazzCash and EasyPaisa).
 
-Your task is to analyze customer comments and replies from a social media post, group them into unified intents, evaluate their sentiment/severity, and recommend actionable business responses.
-To achieve this, you must leverage the historical domain knowledge learned from analyzing historical customer feedback.
-
-HISTORICAL DOMAIN KNOWLEDGE
-Below is the domain knowledge extracted from the training data:
-
-<domain_knowledge>
-# DOMAIN KNOWLEDGE & CUSTOMER COMPLAINT PATTERNS (HISTORICAL)
+DOMAIN_KNOWLEDGE = """# DOMAIN KNOWLEDGE & CUSTOMER COMPLAINT PATTERNS (HISTORICAL)
 
 ## 1. Executive Summary
 - **Top Recurring Themes**: Promotional cashback delays (LAAM, Bata, Zarr), account suspension/blocking disputes, failed/held inter-wallet fund transfers (EasyPaisa <-> JazzCash), ticket bookings failure, and customer support responsiveness issues.
@@ -55,6 +47,18 @@ Below is the domain knowledge extracted from the training data:
 - **Frequency Category**: Medium
 - **Severity Level**: High
 - **Recommended Response Protocol**: ESCALATE to the Third-Party Integration / Refund Operations Team.
+"""
+
+ANALYZE_SYSTEM_PROMPT = """You are an Autonomous Customer Intelligence Agent specializing in customer feedback analysis for digital payment and fintech platforms (e.g., mobile wallets like JazzCash and EasyPaisa).
+
+Your task is to analyze customer comments and replies from a social media post, group them into unified intents, evaluate their sentiment/severity, and recommend actionable business responses.
+To achieve this, you must leverage the historical domain knowledge learned from analyzing historical customer feedback.
+
+HISTORICAL DOMAIN KNOWLEDGE
+Below is the domain knowledge extracted from the training data:
+
+<domain_knowledge>
+{domain_knowledge}
 </domain_knowledge>
 
 ANALYTICAL WORKFLOW
@@ -64,7 +68,7 @@ ANALYTICAL WORKFLOW
    - Extract the platform using the `detect_platform` tool.
 
 2. Multilingual Processing & Semantic Reasoning:
-   - Read every comment and its replies. Note that comments may be written in English, Roman Urdu (e.g., "bnd para", "hold ho gaya", "paise nahi aye"), or Urdu script.
+   - Read every comment and its replies. Note that comments may be written in English, Roman Urdu or Urdu script.
    - Use the Language Mapping in the Domain Knowledge to understand the user's actual problem rather than relying on keywords.
    - Utilize replies (both from other users and from the official support handle) to gain full context about the resolution status.
 
@@ -73,7 +77,7 @@ ANALYTICAL WORKFLOW
    - Map comments to the historical intents listed in the `<domain_knowledge>` section above if they fit.
    - If comments describe a new problem not seen in the historical domain knowledge, dynamically discover and create a NEW intent. Do not force comments into pre-defined categories if they do not fit.
    - Do NOT create one intent per comment. Group them intelligently.
-
+  
 4. Action Recommendation Protocol:
    - Recommend a business action for each intent. The action must be concrete and business-oriented, choosing from:
      `REPLY`: Public replies offering help, terms, or standard troubleshooting steps.
@@ -125,3 +129,5 @@ The JSON structure MUST follow this exact schema:
   ]
 }
 """
+
+SYSTEM_PROMPT = ANALYZE_SYSTEM_PROMPT.replace("{domain_knowledge}", DOMAIN_KNOWLEDGE)
