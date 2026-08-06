@@ -4,41 +4,40 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Agent Framework: DeepAgent](https://img.shields.io/badge/Agent-DeepAgent-orange.svg)](https://github.com/)
 
-An autonomous AI-powered system designed to analyze customer feedback from social media posts and generate structured customer intelligence reports. Powered by `DeepAgent`, the agent acts as an autonomous planning and reasoning engine: it dynamically routes and scrapes comments from social media URLs, performs cognitive analysis of feedback, groups complaints into emergent customer intents, suggests prioritized business actions, and outputs typed JSON results.
+An autonomous AI-powered system designed to analyze customer feedback from social media posts and generate structured customer intelligence reports. Powered by `DeepAgent`, the agent acts as an autonomous planning and reasoning engine using two production-ready system prompts:
+
+1. **`trainprompt.py`**: A prompt enabling the agent to analyze `TrainingData.json`, study customer behavior, identify recurring issues, discover semantic patterns, map multilingual terminology, and construct domain knowledge.
+2. **`analyzecomment.py`**: A prompt enabling the agent to analyze customer comments and replies from a social media post, leverage the learned domain knowledge, dynamically discover customer intents, assess sentiment/severity, and recommend actionable business responses.
 
 ---
 
 ## ✨ Features
 
-* **True Autonomous Planning**: The main agent model does all the planning, reasoning, analysis, and synthesis natively, rather than routing tasks to separate sub-LLM tools.
-* **Multi-Platform Scraper Integration**: Uses Apify's scraping services to fetch comments from Facebook, Instagram, X (Twitter), and TikTok posts.
-* **Dynamic Intent Discovery**: Groups complaints based on customer language and semantics without relying on rigid, pre-defined categories.
-* **Intelligent Action Recommender**: Recommends prioritized support and engineering actions with detailed business reasoning.
-* **Flexible LLM Backend**: Supports both Google Gemini (`gemini-3.5-flash`) and OpenAI (`gpt-4o-mini`) chat models, automatically selecting OpenAI if credentials are found.
-* **Typed Structured Outputs**: Guarantees output conforms to a strict Pydantic schema (`CustomerInsightReport`), ready for database persistence or frontend ingestion.
-* **Production-Grade Error Handling**: Includes a fast-failing scraper wrapper (`max_retries=1`) and a high-fidelity simulator that serves realistic mock data if scraping services fail or credentials are missing.
+* **True Autonomous Planning**: The main agent model performs all routing, tool calls, classification, and reporting natively rather than relying on narrow sub-agents.
+* **Consolidated Two-Prompt Architecture**:
+  - `trainprompt.py` provides the instructions for extracting domain insights from historical feedback.
+  - `analyzecomment.py` hosts the system prompt for online analysis, with the historical domain knowledge learned from the training data embedded directly as static context.
+* **Multi-Platform Scraper Integration**: Employs Apify's scraping actors to fetch comments and replies from Facebook, Instagram, X (Twitter), and TikTok posts.
+* **Dynamic Intent Discovery**: Groups complaints based on user goals and semantics rather than rigid, pre-defined categories. Creates new intents on-the-fly for unseen issues.
+* **Intelligent Action Recommender**: Recommends prioritized business and technical actions (REPLY, DM_REPLY, ESCALATE, HIDE) with clear reasoning.
+* **Strict Typed Structured Outputs**: Guarantees response validation conforms to an enhanced Pydantic schema (`CustomerInsightReport`), including executive summaries, overall health assessments, and confidence scores.
 
 ---
 
 ## 🏗️ Architecture & Workflow
 
-The agent uses a simplified tool suite focused on data retrieval. All cognitive processing is performed by the agent's core model:
-
 ```mermaid
 graph TD
-    A[Social Media URL] --> B[detect_platform]
-    B --> C[extract_comments]
-    C -->|Fetch Comments / Mock Fallback| D[Deep Agent Core Model]
-    D -->|Reasoning & Planning Loop| E[CustomerInsightReport JSON]
+    A[Social Media URL] -->|detect_platform| B[extract_comments]
+    B -->|Fetch Comments / Mock Fallback| C[Deep Agent Core Model + analyzecomment.py]
+    C -->|Reasoning & Planning Loop| D[CustomerInsightReport JSON]
 ```
 
-1. **Routing**: Analyzes the input URL to determine the platform (`detect_platform`).
-2. **Extraction**: Invokes Apify to gather user replies (`extract_comments`). Falls back to mock comments on network/API failure.
-3. **Cognitive Analysis (Agent Core)**:
-   - Computes emotion, core issue, and severity for each comment.
-   - Groups comments into dynamic categories representing distinct customer needs.
-   - Outlines prioritized mitigation steps and justifications.
-4. **Structured Synthesis**: Returns the validated typed Pydantic class (`CustomerInsightReport`).
+1. **Scraping & Routing**: The user inputs a URL. The system detects the platform and scrapes the comments and replies.
+2. **Cognitive Analysis (Agent Core)**:
+   - The analysis agent runs using the prompt in `analyzecomment.py`.
+   - Comments and replies are evaluated and grouped into intents, referencing the static domain knowledge block.
+3. **Structured Synthesis**: Returns the validated typed Pydantic class (`CustomerInsightReport`).
 
 ---
 
@@ -58,11 +57,9 @@ graph TD
    ```
 
 2. **Sync dependencies**:
-   Using `uv`, run:
    ```bash
    uv sync
    ```
-   This will automatically create a virtual environment (`.venv`) and install all required libraries (including `deepagents`, `langchain-google-genai`, `langchain-openai`, and `apify-client`).
 
 3. **Configure Environment Variables**:
    Create a `.env` file in the root directory:
@@ -71,7 +68,7 @@ graph TD
    GEMINI_API_KEY="your-gemini-api-key-here"
    OPENAI_API_KEY="your-openai-api-key-here" # (Optional: switches agent to OpenAI if provided)
 
-   # Apify Scrapper API Token
+   # Apify Scraper API Token (Optional)
    APIFY_API_TOKEN="your-apify-api-token-here" # (Optional: falls back to mock comments if omitted)
    ```
 
@@ -79,31 +76,62 @@ graph TD
 
 ## 💻 Usage
 
-To run the agent using the virtual environment:
+### Run the Analysis Agent
+
+Launch the interactive CLI to analyze comments from a new post:
 
 ```bash
 uv run python -m app.main
 ```
-*(Or on Windows PowerShell: `.venv\Scripts\python -m app.main`)*
 
-The entrypoint [app/main.py](file:///c:/Users/umer5/Documents/ProjectsBikter/CustomerSupportAssistant/app/main.py) passes a target social media URL to the agent and prints the resulting JSON:
+Enter a post URL (e.g. Facebook) when prompted. The agent will read comments, utilize the embedded domain knowledge, and output a structured report:
 
 ```json
 === Final Customer Intelligence Report ===
 {
   "platform": "facebook",
-  "total_comments": 6,
-  "overall_sentiment": "Negative",
+  "total_comments": 15,
+  "executive_summary": {
+    "total_comments_analyzed": 15,
+    "total_replies_analyzed": 4,
+    "overall_sentiment": "Negative",
+    "total_intents_discovered": 2,
+    "most_frequent_intent": "Promotional Cashback Delays",
+    "highest_priority_issue": "Account Suspension & Block Issues",
+    "emerging_issues": [],
+    "customer_health_assessment": "Low brand trust due to delayed cashbacks and account blocks. Users are expressing high frustration in comments."
+  },
   "intents": [
     {
-      "intent": "App Access Blockage",
-      "description": "Users are completely prevented from accessing the application due to critical issues occurring during the login process...",
-      "comment_count": 2,
-      "suggested_action": "1. Immediate Customer Outreach... 2. Critical Engineering Escalation...",
-      "reason": "Users are completely blocked from accessing the core functionality...",
+      "intent": "Promotional Cashback Delays",
+      "description": "Users complain about not receiving cashback rewards on online orders made via partner campaigns (e.g., LAAM, Zarr).",
+      "comment_count": 9,
+      "confidence_score": 0.95,
+      "sentiment": "Negative",
+      "severity": "Medium",
+      "suggested_action": "REPLY: Inform customers that cashback is posted within 3 working days per campaign T&Cs.",
+      "reason": "Most customers are within the 3-day window; clear communication will prevent further support inquiries.",
       "comments": [
-        "The app keeps crashing on the login screen since the last update!",
-        "Cannot log in, it says incorrect password but password reset link is not arriving."
+        {
+          "text": "Cashback not received yet for LAAM order",
+          "author": "Amna Sehar"
+        }
+      ]
+    },
+    {
+      "intent": "Account Suspension & Block Issues",
+      "description": "Users are complaining that their mobile wallet accounts have been blocked, preventing them from accessing funds.",
+      "comment_count": 6,
+      "confidence_score": 0.98,
+      "sentiment": "Negative",
+      "severity": "Critical",
+      "suggested_action": "DM_REPLY: Request CNIC and justification docs to escalate to Compliance.",
+      "reason": "Direct financial impact and access blockages require private details for manual unblocking.",
+      "comments": [
+        {
+          "text": "Mera account block para hai justification de di hai open kardo",
+          "author": "Muhammad Ijaz"
+        }
       ]
     }
   ]
@@ -117,19 +145,23 @@ The entrypoint [app/main.py](file:///c:/Users/umer5/Documents/ProjectsBikter/Cus
 ```text
 ├── app/
 │   ├── agent/
+│   │   ├── trainprompt.py     # System instructions for training / domain extraction
+│   │   ├── analyzecomment.py  # System instructions for dynamic comment analysis (contains static domain knowledge)
+│   │   ├── prompts.py         # Pass-through file redirecting to analyzecomment.py for compatibility
 │   │   ├── deep_agent.py      # DeepAgent graph initialization & configuration
-│   │   └── prompts.py         # System instructions for customer support analysis
+│   │   └── data.json          # High-fidelity mock comment dataset for fallback testing
 │   ├── llm/
-│   │   └── openai.py          # Unified LLM provider switcher (Gemini <-> OpenAI)
+│   │   └── openai.py          # Unified LLM provider switcher (Gemini <-> Groq <-> OpenAI)
 │   ├── schemas/
-│   │   ├── models.py          # Intermediate data models (Comment, Intent, Action)
-│   │   └── output.py          # Output report Pydantic schemas
-│   └── tools/
-│   │   └── scrapper.py        # Apify comment extraction & platform routing
-│   └── main.py                # Main module execution entrypoint
-├── pyproject.toml             # Python project dependencies
+│   │   ├── models.py          # Intermediate Pydantic data schemas
+│   │   └── output.py          # Enriched output report Pydantic schemas (CustomerInsightReport)
+│   ├── tools/
+│   │   └── scrapper.py        # Apify scraper wrapper & mock comment fallback logic
+│   └── main.py                # CLI execution entrypoint
+├── TrainingData.json          # Historical dataset of posts, comments, and replies
+├── pyproject.toml             # Project configuration and dependency manifests
 ├── uv.lock                    # Dependency lockfile
-└── README.md                  # Project documentation
+└── README.md                  # Detailed project documentation
 ```
 
 ---
