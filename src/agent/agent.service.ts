@@ -89,7 +89,11 @@ export class AgentService {
 
     this.logger.log('Structuring final report output...');
     const llmWithStructuredOutput = llm.withStructuredOutput(CustomerInsightReportSchema);
-    const structuredResponse = await llmWithStructuredOutput.invoke(messages);
+    
+    const structuredResponse = await llmWithStructuredOutput.invoke([
+      ...messages,
+      new HumanMessage('Format the analysis into the required structured JSON report schema.'),
+    ]);
     
     return {
       structured_response: structuredResponse,
